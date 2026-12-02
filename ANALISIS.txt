@@ -1,0 +1,28 @@
+ANÁLISIS TÉCNICO – MÓDULO DE TRANSFERENCIAS 
+
+1. Arquitectura e implementación
+
+- Se mantuvo la arquitectura limpia de tres capas (domain, data, ui) y la inyección de dependencias que ya existía (AppContainer y ViewModelProvider.Factory).
+
+- Dominio: modelos que no cambian y que están separados de la API, usando BigDecimal para los montos e Instant para las fechas en UTC.
+
+- Datos: el repositorio DefaultScheduledTransfersRepository, que convierte de forma uniforme las respuestas HTTP en AppException.
+
+- Presentación: se hizo el listado con filtros, paginación y estados de carga. El detalle permite cancelar solo cuando el estado es PENDING, muestra una confirmación y maneja los conflictos 409. La creación se hace con un formulario Material 3 que valida en tiempo real y evita envíos duplicados.
+
+2. Hallazgos y validaciones
+
+- Se conectaron los endpoints REST de .NET 10, y la conversión de montos y fechas ISO-8601 quedó centralizada en la capa de datos.
+
+- Encontramos una inconsistencia en TransferValidator.cs: deja pasar montos de cero aunque dice que deben ser mayores a cero. Android aplica la validación estricta antes de enviar.
+
+- Se comprobaron las reglas de negocio: el alias es obligatorio (entre 3 y 60 caracteres), la moneda es USD, el monto debe ser mayor a cero y no puede pasar de $5.000 con dos decimales, la fecha tiene que ser futura y la nota es opcional con un máximo de 140 caracteres.
+
+3. Estrategia de desarrollo y pruebas
+
+- Se partió de una revisión manual del módulo de Movimientos y del backend (TransferValidator.cs y ScheduledTransferEndpoints.cs) para respetar las convenciones existentes y detectar inconsistencias de validación antes de programar.
+
+- La implementación se dividió de forma incremental por capas (dominio/repositorio, listado, detalle/cancelación, formulario y pruebas), utilizando asistencia de IA únicamente sobre archivos puntuales de cada capa sin exponer el repositorio completo.
+
+- Cada cambio fue auditado, compilado (compileDebugKotlin), cubierto con pruebas unitarias (testDebugUnitTest) y validado de extremo a extremo contra el backend local en .NET 10.
+

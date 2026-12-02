@@ -20,11 +20,12 @@ import com.bancodemo.app.ui.movements.MovementDetailScreen
 import com.bancodemo.app.ui.movements.MovementDetailViewModel
 import com.bancodemo.app.ui.movements.MovementsScreenHost
 import com.bancodemo.app.ui.movements.MovementsViewModel
-import com.bancodemo.app.ui.transfers.ScheduledTransferDestinationPlaceholderScreen
 import com.bancodemo.app.ui.transfers.ScheduledTransferDetailScreenHost
 import com.bancodemo.app.ui.transfers.ScheduledTransferDetailViewModel
 import com.bancodemo.app.ui.transfers.ScheduledTransfersScreenHost
 import com.bancodemo.app.ui.transfers.ScheduledTransfersViewModel
+import com.bancodemo.app.ui.transfers.CreateScheduledTransferScreenHost
+import com.bancodemo.app.ui.transfers.CreateScheduledTransferViewModel
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -113,8 +114,10 @@ fun BancoDemoApp(container: AppContainer) {
             )
         }
         composable<CreateScheduledTransferRoute> {
-            ScheduledTransferDestinationPlaceholderScreen(
-                title = "Nueva transferencia",
+            val viewModel: CreateScheduledTransferViewModel =
+                viewModel(factory = CreateScheduledTransferViewModel.factory(container.scheduledTransfersRepository))
+            CreateScheduledTransferScreenHost(
+                viewModel = viewModel,
                 onBack = { navController.popBackStack() },
             )
         }
