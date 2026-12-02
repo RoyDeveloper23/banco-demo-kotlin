@@ -32,9 +32,14 @@ class ScheduledTransfersViewModel(
 
     private val _uiState = MutableStateFlow(ScheduledTransfersUiState())
     val uiState: StateFlow<ScheduledTransfersUiState> = _uiState.asStateFlow()
+    private var hasResumed = false
 
     init {
         loadFirstPage("all")
+    }
+
+    fun onScreenResumed() {
+        if (hasResumed) loadFirstPage(_uiState.value.selectedStatus) else hasResumed = true
     }
 
     fun onStatusSelected(status: String) {

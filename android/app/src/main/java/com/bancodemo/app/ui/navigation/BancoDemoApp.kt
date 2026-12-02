@@ -2,6 +2,8 @@ package com.bancodemo.app.ui.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -19,6 +21,8 @@ import com.bancodemo.app.ui.movements.MovementDetailViewModel
 import com.bancodemo.app.ui.movements.MovementsScreenHost
 import com.bancodemo.app.ui.movements.MovementsViewModel
 import com.bancodemo.app.ui.transfers.ScheduledTransferDestinationPlaceholderScreen
+import com.bancodemo.app.ui.transfers.ScheduledTransferDetailScreenHost
+import com.bancodemo.app.ui.transfers.ScheduledTransferDetailViewModel
 import com.bancodemo.app.ui.transfers.ScheduledTransfersScreenHost
 import com.bancodemo.app.ui.transfers.ScheduledTransfersViewModel
 import kotlinx.serialization.Serializable
@@ -98,6 +102,9 @@ fun BancoDemoApp(container: AppContainer) {
         composable<ScheduledTransfersRoute> {
             val viewModel: ScheduledTransfersViewModel =
                 viewModel(factory = ScheduledTransfersViewModel.factory(container.scheduledTransfersRepository))
+            LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+                viewModel.onScreenResumed()
+            }
             ScheduledTransfersScreenHost(
                 viewModel = viewModel,
                 onCreateClick = { navController.navigate(CreateScheduledTransferRoute) },
@@ -111,9 +118,16 @@ fun BancoDemoApp(container: AppContainer) {
                 onBack = { navController.popBackStack() },
             )
         }
-        composable<ScheduledTransferDetailRoute> {
-            ScheduledTransferDestinationPlaceholderScreen(
-                title = "Detalle de transferencia",
+        composable<ScheduledTransferDetailRoute> { entry ->
+            val route: ScheduledTransferDetailRoute = entry.toRoute()
+            val viewModel: ScheduledTransferDetailViewModel = viewModel(
+                factory = ScheduledTransferDetailViewModel.factory(
+                    route.transferId,
+                    container.scheduledTransfersRepository,
+                ),
+            )
+            ScheduledTransferDetailScreenHost(
+                viewModel = viewModel,
                 onBack = { navController.popBackStack() },
             )
         }
