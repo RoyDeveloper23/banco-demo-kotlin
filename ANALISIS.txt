@@ -26,3 +26,7 @@ ANÁLISIS TÉCNICO – MÓDULO DE TRANSFERENCIAS
 
 - Cada cambio fue auditado, compilado (compileDebugKotlin), cubierto con pruebas unitarias (testDebugUnitTest) y validado de extremo a extremo contra el backend local en .NET 10.
 
+4. Qué haría diferente con más tiempo
+
+- Implementaría un pull-to-refresh en el listado y caché local para poder ver las últimas transferencias sin conexión.
+
